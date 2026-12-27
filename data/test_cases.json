@@ -1,0 +1,98 @@
+{
+    "student_groups": [
+        {
+            "group_id": "AI_4",
+            "specialization": "AI",
+            "year": 4
+        }
+    ],
+    "lab_groups": [
+        {
+            "group_id": "AI_4_G1",
+            "student_group_id": "AI_4"
+        },
+        {
+            "group_id": "AI_4_G2",
+            "student_group_id": "AI_4"
+        }
+    ],
+    "courses": [
+        {
+            "course_id": "AI101",
+            "name": "Artificial Intelligence",
+            "student_group_id": "AI_4",
+            "lab_group_ids": [
+                "AI_4_G1",
+                "AI_4_G2"
+            ]
+        }
+    ],
+    "instructors": [
+        {
+            "instructor_id": "I1",
+            "name": "Ahmad",
+            "availability": [
+                {
+                    "day": "Sunday",
+                    "time_slot": {
+                        "start_time": "08:30",
+                        "end_time": "12:30"
+                    }
+                },
+                {
+                    "day": "Monday",
+                    "time_slot": {
+                        "start_time": "10:30",
+                        "end_time": "14:30"
+                    }
+                }
+            ],
+            "preferences": [
+                {
+                    "day": "Sunday",
+                    "time_slot": {
+                        "start_time": "08:30",
+                        "end_time": "12:30"
+                    }
+                },
+                {
+                    "day": "Monday",
+                    "time_slot": {
+                        "start_time": "13:30",
+                        "end_time": "17:30"
+                    }
+                }
+            ]
+        }
+    ],
+    "rooms": [
+        {
+            "room_id": "R1",
+            "name": "Lecture Hall 1",
+            "room_type": "lecture_hall",
+            "availability": [
+                {
+                    "day": "Sunday",
+                    "time_slot": {
+                        "start_time": "08:30",
+                        "end_time": "17:30"
+                    }
+                }
+            ]
+        },
+        {
+            "room_id": "R2",
+            "name": "Lab 1",
+            "room_type": "lab",
+            "availability": [
+                {
+                    "day": "Monday",
+                    "time_slot": {
+                        "start_time": "08:30",
+                        "end_time": "17:30"
+                    }
+                }
+            ]
+        }
+    ]
+}
