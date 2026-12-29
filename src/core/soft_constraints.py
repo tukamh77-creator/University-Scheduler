@@ -9,6 +9,40 @@ from src.core.models import (
     Course
 )
 
+def _get_total_gap_minutes(sessions: list[Session]) -> int:
+
+    daily_sessions = {}
+
+    for session in sessions:
+        daily_sessions.setdefault(session.day, []).append(
+            session.time_slot
+        )
+
+    total_gap_minutes = 0
+
+    for time_slots in daily_sessions.values():
+
+        time_slots.sort(key=lambda slot: slot.start_time)
+
+        for i in range(len(time_slots) - 1):
+
+            current_end = (
+                time_slots[i].end_time.hour * 60
+                + time_slots[i].end_time.minute
+            )
+
+            next_start = (
+                time_slots[i + 1].start_time.hour * 60
+                + time_slots[i + 1].start_time.minute
+            )
+
+            gap = next_start - current_end
+
+            if gap > 0:
+                total_gap_minutes += gap
+
+    return total_gap_minutes
+
 def matches_instructor_preference(session: Session) -> bool:
 
     if not session.instructor.preferences:
@@ -68,50 +102,45 @@ def has_student_schedule_gaps(
     schedule: ScheduleState
 ) -> bool:
 
-    daily_sessions = {}
+    return get_student_schedule_gap_minutes(
+        lab_group,
+        schedule
+    ) > 0
 
-    for session in _get_lab_group_sessions(lab_group, schedule):
-        daily_sessions.setdefault(session.day, []).append(
-            session.time_slot
-        )
+def get_student_schedule_gap_minutes(
+    lab_group: LabGroup,
+    schedule: ScheduleState
+) -> int:
 
-    for time_slots in daily_sessions.values():
+    sessions = _get_lab_group_sessions(
+        lab_group,
+        schedule
+    )
 
-        time_slots.sort(key=lambda slot: slot.start_time)
-
-        for i in range(len(time_slots) - 1):
-
-            if time_slots[i].end_time < time_slots[i + 1].start_time:
-                return True
-
-    return False
+    return _get_total_gap_minutes(sessions)
 
 def has_instructor_schedule_gaps(
-    instructor : Instructor,
+    instructor: Instructor,
     schedule: ScheduleState
 ) -> bool:
 
-    daily_sessions = {}
+    return get_instructor_schedule_gap_minutes(
+        instructor,
+        schedule
+    ) > 0
 
-    for session in schedule.sessions:
-        if session.instructor == instructor:
-            daily_sessions.setdefault(session.day, []).append(
-                session.time_slot
-            )
+def get_instructor_schedule_gap_minutes(
+    instructor: Instructor,
+    schedule: ScheduleState
+) -> int:
 
-    for time_slots in daily_sessions.values():
+    sessions = [
+        session
+        for session in schedule.sessions
+        if session.instructor == instructor
+    ]
 
-        time_slots.sort(key=lambda slot: slot.start_time)
-
-        for i in range(len(time_slots) - 1):
-
-            if (
-                time_slots[i].end_time
-                < time_slots[i + 1].start_time
-            ):
-                return True
-
-    return False
+    return _get_total_gap_minutes(sessions)
 
 def has_instructor_sessions_across_multiple_days(
     instructor : Instructor,

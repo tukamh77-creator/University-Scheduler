@@ -34,6 +34,8 @@ from src.core.soft_constraints import (
     get_instructor_sessions_per_day,
     get_lab_group_latest_end_time,
     get_instructor_latest_end_time,
+    get_student_schedule_gap_minutes,
+    get_instructor_schedule_gap_minutes,
 )
 
 
@@ -155,8 +157,8 @@ class TestSoftConstraints(unittest.TestCase):
 
     def test_matches_instructor_preference(self):
         session = self.create_session(
-            start="09:00",
-            end="11:00"
+            start="09:30",
+            end="11:30"
         )
 
         self.assertTrue(
@@ -693,6 +695,93 @@ class TestSoftConstraints(unittest.TestCase):
 
         self.assertIsNone(result)
 
+    def test_get_student_schedule_gap_minutes(self):
+
+        first = self.create_session(
+            start="08:30",
+            end="10:30"
+        )
+
+        second = self.create_session(
+            start="14:30",
+            end="16:30",
+            session_type=SessionType.LAB,
+            lab_group=self.lab_group_1
+        )
+
+        schedule = self.create_schedule(first, second)
+
+        result = get_student_schedule_gap_minutes(
+            self.lab_group_1,
+            schedule
+        )
+
+        self.assertEqual(result, 240)
+
+    def test_get_student_schedule_gap_minutes_without_gaps(self):
+
+        first = self.create_session(
+            start="08:30",
+            end="10:30"
+        )
+
+        second = self.create_session(
+            start="10:30",
+            end="12:30",
+            session_type=SessionType.LAB,
+            lab_group=self.lab_group_1
+        )
+
+        schedule = self.create_schedule(first, second)
+
+        result = get_student_schedule_gap_minutes(
+            self.lab_group_1,
+            schedule
+        )
+
+        self.assertEqual(result, 0)
+
+    def test_get_instructor_schedule_gap_minutes(self):
+
+        first = self.create_session(
+            start="08:30",
+            end="10:30"
+        )
+
+        second = self.create_session(
+            start="14:30",
+            end="16:30"
+        )
+
+        schedule = self.create_schedule(first, second)
+
+        result = get_instructor_schedule_gap_minutes(
+            self.instructor,
+            schedule
+        )
+
+        self.assertEqual(result, 240)
+
+    def test_get_instructor_schedule_gap_minutes_without_gaps(self):
+
+        first = self.create_session(
+            start="08:30",
+            end="10:30"
+        )
+
+        second = self.create_session(
+            start="10:30",
+            end="12:30"
+        )
+
+        schedule = self.create_schedule(first, second)
+
+        result = get_instructor_schedule_gap_minutes(
+            self.instructor,
+            schedule
+        )
+
+        self.assertEqual(result, 0)
 
 if __name__ == "__main__":
     unittest.main()
