@@ -274,6 +274,36 @@ class TestModels(unittest.TestCase):
                 "lecture"
             )
 
+    def test_valid_hourly_aligned_session(self):
+
+        session = Session(
+            self.course,
+            self.instructor,
+            self.hall,
+            Day.SUNDAY,
+            TimeSlot(time(9, 30), time(11, 30)),
+            SessionType.LECTURE
+        )
+
+        self.assertEqual(
+            session.time_slot.start_time,
+            time(9, 30)
+        )
+
+    def test_invalid_hourly_alignment(self):
+
+        with self.assertRaisesRegex(
+            ValueError,
+            "Session times must align with one-hour periods"
+        ):
+            Session(
+                self.course,
+                self.instructor,
+                self.hall,
+                Day.SUNDAY,
+                TimeSlot(time(8, 45), time(10, 45)),
+                SessionType.LECTURE
+            )
 
 if __name__ == "__main__":
     unittest.main()

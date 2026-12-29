@@ -120,6 +120,27 @@ class Session:
             if self.lab_group not in self.course.lab_groups:
                 raise ValueError("Lab group does not belong to this course")
 
+        work_start_minutes = 8 * 60 + 30
+
+        for boundary in (
+            self.time_slot.start_time,
+            self.time_slot.end_time
+        ):
+            boundary_minutes = (
+                boundary.hour * 60
+                + boundary.minute
+            )
+
+            if (
+                boundary.second != 0
+                or boundary.microsecond != 0
+                or (boundary_minutes - work_start_minutes) % 60 != 0
+            ):
+                raise ValueError(
+                    "Session times must align with one-hour periods "
+                    "starting at 08:30"
+                )
+            
         duration = (
             self.time_slot.end_time.hour * 60
             + self.time_slot.end_time.minute
